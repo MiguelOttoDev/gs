@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Skills & Course Recommendations</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./assets/css/style.css" />
+    <link rel="stylesheet" href="./assets/css/dashboard.css" />
+  </head>
+  <body>
+    <main id="app">
+      <header class="page-header">
+        <div>
+          <h1>Skills & AI Recommendations</h1>
+          <p>Build your profile and get personalized course suggestions</p>
+        </div>
+        <button id="logout-button" class="ghost-button">Log out</button>
+      </header>
+
+      <nav class="tabs">
+        <button class="tab-button active" data-target="skills-panel">My Skills</button>
+        <button class="tab-button" data-target="recommendations-panel">AI Recommendations</button>
+      </nav>
+
+      <section id="skills-panel" class="panel active">
+        <div class="panel-columns">
+          <div class="skills-column">
+            <header>
+              <h2>Soft Skills</h2>
+              <p>Add interpersonal strengths to your profile</p>
+            </header>
+
+            <form id="soft-skill-form" class="skill-form">
+              <div class="form-inline">
+                <select id="softSkillSelect" name="softSkill" required>
+                  <option value="">-- Select soft skill --</option>
+                  <option value="Communication">Communication</option>
+                  <option value="Leadership">Leadership</option>
+                  <option value="Teamwork">Teamwork</option>
+                  <option value="Problem Solving">Problem Solving</option>
+                  <option value="Critical Thinking">Critical Thinking</option>
+                  <option value="Adaptability">Adaptability</option>
+                  <option value="Time Management">Time Management</option>
+                  <option value="Creativity">Creativity</option>
+                  <option value="Emotional Intelligence">Emotional Intelligence</option>
+                  <option value="Conflict Resolution">Conflict Resolution</option>
+                </select>
+                <button type="submit" class="primary-button">Add</button>
+              </div>
+            </form>
+
+            <div id="soft-skills-list" class="skills-list"></div>
+          </div>
+
+          <div class="skills-column">
+            <header>
+              <h2>Hard Skills</h2>
+              <p>Add technical competencies to your profile</p>
+            </header>
+
+            <form id="hard-skill-form" class="skill-form">
+              <div class="form-inline">
+                <select id="hardSkillSelect" name="hardSkill" required>
+                  <option value="">-- Select hard skill --</option>
+                  <option value="JavaScript">JavaScript</option>
+                  <option value="Python">Python</option>
+                  <option value="Java">Java</option>
+                  <option value="React">React</option>
+                  <option value="Node.js">Node.js</option>
+                  <option value="SQL">SQL</option>
+                  <option value="Machine Learning">Machine Learning</option>
+                  <option value="Data Analysis">Data Analysis</option>
+                  <option value="Cloud Computing">Cloud Computing</option>
+                  <option value="DevOps">DevOps</option>
+                  <option value="TypeScript">TypeScript</option>
+                  <option value="Docker">Docker</option>
+                </select>
+                <button type="submit" class="primary-button">Add</button>
+              </div>
+            </form>
+
+            <div id="hard-skills-list" class="skills-list"></div>
+          </div>
+        </div>
+
+        <div class="panel-footer">
+          <button id="generate-recommendations-btn" class="primary-button large">
+            Generate AI Course Recommendations
+          </button>
+        </div>
+      </section>
+
+      <section id="recommendations-panel" class="panel">
+        <header>
+          <h2>AI Course Recommendations</h2>
+          <p id="recommendation-subtitle">Based on your skills profile</p>
+        </header>
+
+        <div id="career-goal-selector" class="career-goal-section">
+          <label for="career-goal">Select your career goal to refine recommendations:</label>
+          <select id="career-goal" name="careerGoal">
+            <option value="">-- Optional: Choose career path --</option>
+            <option value="Frontend Developer">Frontend Developer</option>
+            <option value="Backend Developer">Backend Developer</option>
+            <option value="Full Stack Developer">Full Stack Developer</option>
+            <option value="Data Scientist">Data Scientist</option>
+            <option value="Product Manager">Product Manager</option>
+            <option value="UX/UI Designer">UX/UI Designer</option>
+            <option value="DevOps Engineer">DevOps Engineer</option>
+            <option value="Tech Lead">Tech Lead</option>
+          </select>
+        </div>
+
+        <div id="courses-list" class="courses-grid"></div>
+
+        <div class="saved-courses-section">
+          <header>
+            <h3>My Saved Courses</h3>
+            <p>Courses you've added to your learning path</p>
+          </header>
+          <div id="my-courses-list" class="courses-grid"></div>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="./assets/js/dashboard.js"></script>
+  </body>
+</html>

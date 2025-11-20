@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login - Skills Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./assets/css/login.css" />
+  </head>
+  <body>
+    <main class="login-container">
+      <section class="login-card">
+        <header>
+          <h1>Welcome Back</h1>
+          <p>Sign in to continue to your skills dashboard</p>
+        </header>
+
+        <form id="login-form">
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              placeholder="your@email.com"
+              required
+              autocomplete="email"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              placeholder="Enter your password"
+              required
+              autocomplete="current-password"
+            />
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="primary-button">Sign In</button>
+          </div>
+        </form>
+
+        <footer class="login-footer">
+          <p>Don't have an account? <a href="./register.html">Create one</a></p>
+        </footer>
+
+        <div id="error-message" class="error-message hidden"></div>
+      </section>
+    </main>
+    <script type="module" src="./assets/js/login.js"></script>
+  </body>
+</html>
