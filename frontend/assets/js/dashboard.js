@@ -63,22 +63,76 @@ function togglePanel(target) {
     panel.classList.toggle("active", panel.id === target);
   });
   tabs.forEach((tab) => {
-    tab.classList.toggle("active", tab.dataset.target === target);
+    if (tab.dataset.target) {
+      tab.classList.toggle("active", tab.dataset.target === target);
+    }
   });
 }
 
 tabs.forEach((tab) => {
-  tab.addEventListener("click", () => togglePanel(tab.dataset.target));
+  tab.addEventListener("click", () => {
+    if (tab.dataset.target) {
+      togglePanel(tab.dataset.target);
+      // Atualiza URL sem recarregar
+      history.replaceState(null, "", `#${tab.dataset.target}`);
+    } else if (tab.href) {
+      // Caso seja um link externo, mantém comportamento normal
+      window.location.href = tab.href;
+    }
+  });
 });
+
+function initPanelFromHash() {
+  const hash = window.location.hash.replace("#", "");
+  if (hash) {
+    const panelExists = Array.from(panels).some((p) => p.id === hash);
+    if (panelExists) {
+      togglePanel(hash);
+      return;
+    }
+  }
+  panels[0]?.classList.add("active");
+  tabs[0]?.classList.add("active");
+}
+
+window.addEventListener("DOMContentLoaded", initPanelFromHash);
+
+generateRecommendationsBtn?.addEventListener("click", () => {
+  if (softSkills.length === 0 && hardSkills.length === 0) {
+    alert("Please add at least one skill before generating recommendations.");
+    return;
+  }
+
+  const careerGoal = careerGoalSelect?.value || "";
+  const recommendations = getRecommendedCourses(softSkills, hardSkills, careerGoal);
+
+  const skillsSummary = [
+    ...softSkills.map((s) => `${s} (soft)`),
+    ...hardSkills.map((s) => `${s} (hard)`),
+  ].join(", ");
+
+  recommendationSubtitle.textContent = `Based on: ${skillsSummary}${careerGoal ? ` → ${careerGoal}` : ""}`;
+
+  renderCourses(recommendations, coursesListEl, true);
+
+  togglePanel("recommendations-panel");
+
+  history.replaceState(null, "", "#recommendations-panel");
+
+  setTimeout(() => {
+    document.querySelector("#recommendations-panel").scrollIntoView({ behavior: "smooth", block: "start" });
+  }, 100);
+});
+
 
 function renderSkillsList(skills, container, type) {
   if (!container) return;
-  
+
   if (skills.length === 0) {
     container.innerHTML = `<div class="empty-state">No ${type} skills added yet.</div>`;
     return;
   }
-  
+
   container.innerHTML = skills
     .map((skill, index) => {
       const safeSkill = skill.replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -90,7 +144,7 @@ function renderSkillsList(skills, container, type) {
       `;
     })
     .join("");
-  
+
   container.querySelectorAll(`[data-remove="${type}"]`).forEach((btn) => {
     btn.addEventListener("click", (e) => {
       const index = parseInt(e.target.dataset.index);
@@ -109,7 +163,7 @@ softSkillForm?.addEventListener("submit", (event) => {
   event.preventDefault();
   const formData = new FormData(softSkillForm);
   const skill = formData.get("softSkill");
-  
+
   if (skill && !softSkills.includes(skill)) {
     softSkills.push(skill);
     renderSkillsList(softSkills, softSkillsListEl, "soft");
@@ -121,7 +175,7 @@ hardSkillForm?.addEventListener("submit", (event) => {
   event.preventDefault();
   const formData = new FormData(hardSkillForm);
   const skill = formData.get("hardSkill");
-  
+
   if (skill && !hardSkills.includes(skill)) {
     hardSkills.push(skill);
     renderSkillsList(hardSkills, hardSkillsListEl, "hard");
@@ -131,46 +185,46 @@ hardSkillForm?.addEventListener("submit", (event) => {
 
 function calculateAIWeight(softSkills, hardSkills, careerGoal) {
   let baseWeight = 70;
-  
+
   if (softSkills.length > 0) baseWeight += 10 + (softSkills.length * 2);
   if (hardSkills.length > 0) baseWeight += 10 + (hardSkills.length * 2);
   if (careerGoal) baseWeight += 5;
-  
+
   return Math.min(baseWeight, 100);
 }
 
 function getRecommendedCourses(softSkills, hardSkills, careerGoal) {
   let recommendations = [];
-  
+
   softSkills.forEach((skill) => {
     if (courseDatabase[skill]) {
       recommendations = [...recommendations, ...courseDatabase[skill]];
     }
   });
-  
+
   hardSkills.forEach((skill) => {
     if (courseDatabase[skill]) {
       recommendations = [...recommendations, ...courseDatabase[skill]];
     }
   });
-  
+
   if (recommendations.length === 0) {
     recommendations = [...courseDatabase.default];
   }
-  
+
   const aiWeight = calculateAIWeight(softSkills, hardSkills, careerGoal);
   recommendations = recommendations.map((course) => ({
     ...course,
     aiWeight: Math.min(course.weight + (aiWeight - 70), 100),
   }));
-  
+
   return recommendations.sort((a, b) => b.aiWeight - a.aiWeight).slice(0, 8);
 }
 
 function renderCourseCard(course, isRecommendation = true) {
   const safeName = course.name.replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const safeDesc = (course.description || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  
+
   return `
     <article class="course-card" data-course-name="${safeName}">
       <div class="course-card-header">
@@ -200,10 +254,10 @@ function renderCourseCard(course, isRecommendation = true) {
       </div>
       
       <div class="course-actions">
-        ${isRecommendation 
-          ? `<button class="primary-button" data-save-course="${safeName}">Save to My Courses</button>`
-          : `<button class="ghost-button" data-remove-course="${safeName}">Remove</button>`
-        }
+        ${isRecommendation
+      ? `<button class="primary-button" data-save-course="${safeName}">Save to My Courses</button>`
+      : `<button class="ghost-button" data-remove-course="${safeName}">Remove</button>`
+    }
       </div>
     </article>
   `;
@@ -211,18 +265,17 @@ function renderCourseCard(course, isRecommendation = true) {
 
 function renderCourses(courses, container, isRecommendation = true) {
   if (!container) return;
-  
+
   if (courses.length === 0) {
-    container.innerHTML = `<div class="empty-state-courses">${
-      isRecommendation 
-        ? "Add skills and click 'Generate AI Course Recommendations' to see personalized suggestions" 
+    container.innerHTML = `<div class="empty-state-courses">${isRecommendation
+        ? "Add skills and click 'Generate AI Course Recommendations' to see personalized suggestions"
         : "No saved courses yet. Save recommendations to start building your learning path."
-    }</div>`;
+      }</div>`;
     return;
   }
-  
+
   container.innerHTML = courses.map((course) => renderCourseCard(course, isRecommendation)).join("");
-  
+
   if (isRecommendation) {
     container.querySelectorAll("[data-save-course]").forEach((btn) => {
       btn.addEventListener("click", async (e) => {
@@ -248,7 +301,7 @@ async function saveCourseToBackend(course) {
     window.location.href = "./login.html";
     return;
   }
-  
+
   try {
     const response = await fetch(`${API_BASE_URL}/cursos/cadastrar`, {
       method: "POST",
@@ -260,11 +313,11 @@ async function saveCourseToBackend(course) {
         description: course.description,
       }),
     });
-    
+
     if (!response.ok) {
       throw new Error("Failed to save course");
     }
-    
+
     await loadMyCourses();
     alert(`"${course.name}" saved successfully!`);
   } catch (error) {
@@ -279,14 +332,14 @@ async function saveCourseToBackend(course) {
 async function loadMyCourses() {
   const userId = sessionStorage.getItem("userId");
   if (!userId) return;
-  
+
   try {
     const response = await fetch(`${API_BASE_URL}/cursos/usuarios/${userId}`);
-    
+
     if (!response.ok) {
       throw new Error("Failed to load courses");
     }
-    
+
     const courses = await response.json();
     renderCourses(courses, myCoursesListEl, false);
   } catch (error) {
@@ -298,22 +351,22 @@ async function loadMyCourses() {
 async function removeCourseFromBackend(courseName) {
   const userId = sessionStorage.getItem("userId");
   if (!userId) return;
-  
+
   try {
     const response = await fetch(`${API_BASE_URL}/cursos/usuarios/${userId}`);
     const courses = await response.json();
     const course = courses.find((c) => c.name === courseName);
-    
+
     if (!course) return;
-    
+
     const deleteResponse = await fetch(`${API_BASE_URL}/cursos/${course.id}`, {
       method: "DELETE",
     });
-    
+
     if (!deleteResponse.ok) {
       throw new Error("Failed to delete course");
     }
-    
+
     await loadMyCourses();
   } catch (error) {
     alert("Error removing course: " + error.message);
@@ -325,21 +378,21 @@ generateRecommendationsBtn?.addEventListener("click", () => {
     alert("Please add at least one skill before generating recommendations.");
     return;
   }
-  
+
   const careerGoal = careerGoalSelect?.value || "";
   const recommendations = getRecommendedCourses(softSkills, hardSkills, careerGoal);
-  
+
   const skillsSummary = [
     ...softSkills.map(s => `${s} (soft)`),
     ...hardSkills.map(s => `${s} (hard)`)
   ].join(", ");
-  
+
   recommendationSubtitle.textContent = `Based on: ${skillsSummary}${careerGoal ? ` → ${careerGoal}` : ''}`;
-  
+
   renderCourses(recommendations, coursesListEl, true);
-  
+
   togglePanel("recommendations-panel");
-  
+
   setTimeout(() => {
     document.querySelector("#recommendations-panel").scrollIntoView({ behavior: "smooth", block: "start" });
   }, 100);
@@ -350,12 +403,12 @@ careerGoalSelect?.addEventListener("change", () => {
     const careerGoal = careerGoalSelect.value;
     const recommendations = getRecommendedCourses(softSkills, hardSkills, careerGoal);
     renderCourses(recommendations, coursesListEl, true);
-    
+
     const skillsSummary = [
       ...softSkills.map(s => `${s} (soft)`),
       ...hardSkills.map(s => `${s} (hard)`)
     ].join(", ");
-    
+
     recommendationSubtitle.textContent = `Based on: ${skillsSummary}${careerGoal ? ` → ${careerGoal}` : ''}`;
   }
 });
@@ -372,11 +425,13 @@ function bootstrap() {
     window.location.href = "./login.html";
     return;
   }
-  
+
   renderSkillsList(softSkills, softSkillsListEl, "soft");
   renderSkillsList(hardSkills, hardSkillsListEl, "hard");
   renderCourses([], coursesListEl, true);
   loadMyCourses();
 }
+
+
 
 bootstrap();

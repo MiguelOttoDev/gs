@@ -1,0 +1,61 @@
+ .empty-state-enrollments {
+      border: 1px solid #d1d5db;
+      background-color: #f9fafb;
+      color: #6b7280;
+      font-weight: 500;
+      font-size: 1.1rem;
+      border-radius: 8px;
+      padding: 3rem 2rem;
+      text-align: center;
+      max-width: 600px;
+      margin: 4rem auto;
+      box-shadow: 0 2px 8px rgb(0 0 0 / 0.05);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .empty-state-enrollments svg {
+      width: 48px;
+      height: 48px;
+      stroke: #9ca3af;
+    }
+
+    /* Container da lista de matrículas */
+    #enrollments-list {
+      max-width: 900px;
+      margin: 2rem auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .enrollment-card {
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 1.25rem 1rem;
+      background: white;
+      box-shadow: 0 1px 3px rgb(0 0 0 / 0.1);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .enrollment-card h3 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .enrollment-card p {
+      color: #6b7280;
+      font-size: 0.95rem;
+      flex-grow: 1;
+    }
+
+    .enrollment-card .course-meta {
+      margin-top: 1rem;
+      font-weight: 500;
+      color: #374151;
+    }

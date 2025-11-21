@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Matrículas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./assets/css/style.css" />
+  <link rel="stylesheet" href="./assets/css/dashboard.css" />
+  <link rel="stylesheet" href="./assets/css/matriculas.css" />
+
+</head>
+<body>
+  <main id="app">
+    <header class="page-header">
+      <div>
+        <h1>Matrículas</h1>
+        <p>Veja os cursos nos quais você está matriculado</p>
+      </div>
+      <button id="logout-button" class="ghost-button">Log out</button>
+    </header>
+
+    <nav class="tabs" aria-label="Navegação principal">
+      <button class="tab-button" onclick="location.href='dashboard.html'">Perfil & Skills</button>
+      <button class="tab-button" onclick="location.href='cursos.html'">Cursos</button>
+      <button class="tab-button" onclick="location.href='dashboard.html#recommendations-panel'">Recomendações</button>
+      <button class="tab-button active">Matrículas</button>
+    </nav>
+
+    <section aria-label="Cursos matriculados" id="enrollments-section">
+      <div id="enrollments-list">
+        <!-- Cursos matriculados serão renderizados aqui -->
+      </div>
+      <div id="empty-state" class="empty-state-enrollments" style="display:none;">
+        <!-- Ícone SVG de chapéu de formatura (graduation cap) -->
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true" role="img" >
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.664 6.806A11.99 11.99 0 0112 21a11.99 11.99 0 01-6.824-3.616 12.083 12.083 0 01.664-6.806L12 14z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 14v7" />
+        </svg>
+        <span>Faça login para ver suas matrículas</span>
+      </div>
+    </section>
+  </main>
+
+<script src="./assets/js/matriculas.js"></script>
+</body>
+</html>
